@@ -81,7 +81,7 @@ iframe,video{display:block;width:100%;height:min(56vw,460px);border:0;border-rad
 body:not(.edit) :is(.hd,.tbb,#tail,.src,.up,.srcc,.tadd,.x,.add){display:none!important}
 body:not(.edit) .c:empty::before,body:not(.edit) #ttl:empty::before{content:none}
 body:not(.edit) :is(.dbt select,.dbt input){pointer-events:none}
-.hd{touch-action:none;transition:opacity .2s}@media(hover:none){.edit .hd{opacity:.6}}
+.hd{touch-action:none;transition:opacity .2s}.hd.tutorial-handle-visible{opacity:1!important}@media(hover:none){.edit .hd{opacity:.6}}
 #menu{transform-origin:top left;box-shadow:0 12px 34px #0007}
 .lift{z-index:30;pointer-events:none;background:var(--bg);border-radius:5px;box-shadow:0 18px 44px #000a;opacity:.97;padding:4px 10px}
 #dl{position:absolute;height:3px;border-radius:2px;background:var(--ac);transition:top .13s ease-out,left .13s ease-out,width .13s,height .13s;z-index:25;pointer-events:none}
@@ -289,16 +289,48 @@ body:not(.edit) #tb button:not([data-r]){display:none}.edit #tb [data-r]{display
 @media(max-width:520px){.clock-widget{gap:12px;flex-wrap:wrap}.cw-analog{width:clamp(135px,42vw,180px)}.cw-digital{padding:12px 13px}.cw-date-line{left:13px;right:13px}.cw-digital.has-date{padding-bottom:26px}.cw-digits{font-size:clamp(31px,9vw,48px)}.dw-editorial{gap:12px}.cw-binary{gap:8px}}
 @media(prefers-reduced-motion:reduce){.cw-digital.digital-flip .cw-digit.flip{animation:none!important}}
 
-</style></head><body>
+</style>
+<style id="litera-tutorial-styles">
+body.tutorial-first #ttl:empty::before{content:none}
+.tutorial-pointer{position:fixed;z-index:100000;left:0;top:0;width:15px;height:20px;overflow:visible;pointer-events:none;opacity:0;will-change:left,top;filter:drop-shadow(0 1px 2px #0008);transition:opacity .12s ease}
+.tutorial-pointer .pointer-shadow{fill:var(--bg);stroke:var(--bg);stroke-width:2.2;stroke-linejoin:round}
+.tutorial-pointer .pointer-shape{fill:var(--tx);stroke:var(--ac);stroke-width:.8;stroke-linejoin:round}
+.tutorial-pointer .pointer-detail{fill:color-mix(in srgb,var(--sf) 88%,var(--ac));stroke:none;opacity:.9}
+.tutorial-pointer.clicking{filter:drop-shadow(0 1px 2px #0008);transform:scale(.88);transform-origin:0 0}
+.tutorial-pointer.clicking .pointer-shape{fill:var(--ac)}
+/* Durante o tutorial, o menu de elementos aparece um de cada vez. */
+.tutorial-choice-menu{position:fixed;z-index:99998;width:220px;max-width:calc(50vw - 18px);padding:5px 0;background:var(--sf);border:1px solid var(--li);border-radius:6px;box-shadow:0 12px 34px #0008;font:13px/21px var(--f);pointer-events:none;opacity:1}
+.tutorial-choice-menu .tcm-title{padding:3px 10px 5px;color:var(--mu);font-size:10px;line-height:16px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--li);margin-bottom:3px}
+.tutorial-choice-menu .tcm-option{display:block;width:100%;padding:3px 10px;text-align:left;font:inherit;line-height:21px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tutorial-choice-menu .tcm-option.chosen{background:color-mix(in srgb,var(--ac) 24%,transparent);color:var(--ac)}
+body.tutorial-lock{overflow:hidden!important;touch-action:none;user-select:none;-webkit-user-select:none}
+body.tutorial-lock header,body.tutorial-lock main,body.tutorial-lock #tb,body.tutorial-lock #sb,body.tutorial-lock #menu,body.tutorial-lock .nm{pointer-events:none!important;user-select:none!important}
+#tutorial-note{position:fixed;z-index:99999;right:16px;top:64px;width:min(360px,calc(100vw - 32px));padding:16px 18px;background:var(--sf);color:var(--tx);border:1px solid var(--li);border-left:3px solid var(--ac);border-radius:7px;box-shadow:0 12px 34px #0007;font:16px/1.55 var(--f);opacity:0;transform:translateY(-8px);pointer-events:none;white-space:pre-line}
+#tutorial-note.show{opacity:1;transform:none;transition:opacity .28s,transform .28s}
+.tutorial-origin{opacity:.16!important}
+.tutorial-ghost{z-index:100001!important;pointer-events:none!important}
+.tutorial-pending{opacity:0!important;transform:translateY(9px) scale(.99)!important;pointer-events:none!important}
+.tutorial-built{animation:tutorialBuildIn .42s cubic-bezier(.2,.8,.25,1) both}
+@keyframes tutorialBuildIn{from{opacity:0;transform:translateY(9px) scale(.99);filter:blur(2px)}to{opacity:1;transform:none;filter:blur(0)}}
+@media(max-width:520px){#tutorial-note{top:60px;right:10px;width:min(330px,calc(100vw - 20px));font-size:15px;line-height:1.5}}
+@media(prefers-reduced-motion:reduce){.tutorial-pointer,#tutorial-note{animation:none!important;transition:none!important}}
+</style>
+</head><body>
 <header><button id="brand">Litera.</button><div id="tools"><button id="exportProject" class="ic" aria-label="Exportar projeto Litera" title="Exportar projeto"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></button><button id="importProject" class="ic" aria-label="Importar projeto Litera" title="Importar projeto"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 19h16"/></svg></button><input id="projectFile" type="file" accept=".litera,.papel,application/json" hidden><button id="md" class="ic" aria-label="Alternar leitura e edição"><svg class="book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><svg class="pen" viewBox="0 0 24 24"><path d="M17 3l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/></svg></button><button id="th" class="ic" aria-label="Alternar tema"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button></div></header>
 <main><nav id="crumb" aria-label="Caminho"></nav><div id="ttl" contenteditable data-ph="Sem título" role="heading" aria-level="1"></div><div id="ed"></div><div id="tail"></div></main>
 <div id="tb" role="toolbar" aria-label="Formatar texto"><button data-i="bold"><b>B</b></button><button data-i="italic"><i>I</i></button><button data-i="underline"><u>U</u></button><button data-i="strikeThrough"><s>S</s></button><button data-i="code">&lt;/&gt;</button><button data-i="mark"><mark>Ab</mark></button><button data-i="link">Link</button><button data-r="copy">Copiar</button><button data-r="all">Selecionar tudo</button></div>
-<div id="cur"></div><div id="sb" hidden><span><b id="sn">0</b></span><button data-s="copy">Copiar</button><button data-s="cut">Recortar</button><button data-s="paste">Colar</button><button data-s="all">Tudo</button><button data-s="del">Excluir</button><button data-s="x" aria-label="Cancelar">✕</button></div>
+<div id="cur"></div><svg id="tutorial-cursor" class="tutorial-pointer" viewBox="1.7 1 18.3 26" preserveAspectRatio="xMinYMin meet" aria-hidden="true">
+ <path class="pointer-shadow" d="M2.1 1.5 2.6 22.8 8.1 17.2 12.4 25 15.6 23.2 11.3 15.5 18.6 14.7Z"/>
+ <path class="pointer-shape" d="M1.7 1 2.2 22 7.8 16.5 12 24.3 15.1 22.7 11 14.9 18.1 14.2Z"/>
+ <path class="pointer-detail" d="M3.4 4.2 3.8 18.1 7.5 14.5 11 20.9 12.4 20.2 8.9 13.7 14.6 13.1Z"/>
+</svg><div id="tutorial-note" role="status"></div><div id="sb" hidden><span><b id="sn">0</b></span><button data-s="copy">Copiar</button><button data-s="cut">Recortar</button><button data-s="paste">Colar</button><button data-s="all">Tudo</button><button data-s="del">Excluir</button><button data-s="x" aria-label="Cancelar">✕</button></div>
 <script>
 const $=s=>document.querySelector(s),R=document.documentElement,ed=$('#ed'),cur=$('#cur'),ttl=$('#ttl');
 const uid=()=>Math.random().toString(36).slice(2,8);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const FIRST_LAUNCH=!get('papel')&&!get('litera-onboarding-done');
+if(FIRST_LAUNCH)document.body.classList.add('tutorial-first');
 const B=(t,x='')=>({id:uid(),t,x}),inh=(b,n)=>{if(b.r){n.r=b.r;n.cn=b.cn}return n},blank=x=>!String(x||'').replace(/<[^>]*>|&nbsp;|\s/g,'');
 function seed(){return{cur:'home',pages:{home:{t:'',b:[]}}}}
 let D;try{D=JSON.parse(get('papel'))}catch(e){}if(!D||!D.pages||!D.pages[D.cur])D=seed();
@@ -311,7 +343,7 @@ let D;try{D=JSON.parse(get('papel'))}catch(e){}if(!D||!D.pages||!D.pages[D.cur])
  if(pr&&pr.t==='Projetos'&&Array.isArray(pr.b)&&pr.b.length===5&&pr.b[0].x==='Tudo o que estou construindo, num lugar só.')delete D.pages.proj;
  h.t='';h.b=[];D.cur='home';put('papel',JSON.stringify(D));
 })();
-const P=()=>D.pages[D.cur];let st;const save=()=>{clearTimeout(st);st=setTimeout(()=>put('papel',JSON.stringify(D)),300)};
+const P=()=>D.pages[D.cur];let st,TUTORIAL_ACTIVE=false;const save=()=>{clearTimeout(st);if(TUTORIAL_ACTIVE)return;st=setTimeout(()=>put('papel',JSON.stringify(D)),300)};
 const TY=[['Texto','p'],['Título 1','h1'],['Título 2','h2'],['Título 3','h3'],['Título recolhível 1','h1',0],['Título recolhível 2','h2',0],['Título recolhível 3','h3',0],['Lista com marcadores','ul'],['Lista numerada','ol'],['Lista de tarefas','todo'],['Lista recolhível','tog'],['Citação','quote'],['Callout','call'],['Divisor','hr'],['Tabela','table'],['Colunas','cols'],['Código','code'],['Imagem','img'],['Vídeo','vid'],['Áudio','aud'],['PDF ou arquivo','pdf'],['Embed (iframe, site, mapa…)','emb'],['Bookmark de link','bm'],['Subpágina','page'],['Índice','toc'],['Botão de modelo','btn']];
 TY.push(['Equação','eq'],['Abas','tabs'],['Bloco sincronizado','sync'],['Banco de dados','db'],['Gráfico','chart'],['HTML interativo','html'],['Notas de reunião','mtg'],['Relógio','clock'],['Data dinâmica','date']);const TEXT=new Set(['p','h1','h2','h3','ul','ol','todo','tog','quote','call','code','eq']);
 const PH={p:'Digite / para blocos',h1:'Título 1',h2:'Título 2',h3:'Título 3',ul:'Lista',ol:'Lista',todo:'Tarefa',quote:'Citação',call:'Destaque',code:'Código',tog:'Recolhível',btn:'Nome do botão'};
@@ -697,7 +729,7 @@ addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 function toc(){document.querySelectorAll('[data-toc]').forEach(t=>{const hs=P().b.filter(b=>/^h[123]$/.test(b.t)&&!blank(b.x));t.innerHTML=hs.length?hs.map(b=>`<a data-to="${b.id}" style="padding-left:${(b.t[1]-1)*24}px">${b.x.replace(/<[^>]*>/g,'')}</a>`).join(''):'<span>Adicione títulos para ver o índice</span>'})}
 function crumb(){const ids=[];for(let i=D.cur,k=0;i&&D.pages[i]&&k<20;i=D.pages[i].par,k++)ids.unshift(i);
  $('#crumb').hidden=ids.length<2;$('#crumb').innerHTML=ids.slice(0,-1).map(id=>`<button data-go="${id}">${esc(D.pages[id].t||'Sem título')}</button>`).join('<i>/</i>')}
-function go(id){if(!D.pages[id])return;D.cur=id;put('papel',JSON.stringify(D));render();scrollTo(0,0);enter()}
+function go(id){if(!D.pages[id])return;D.cur=id;if(!TUTORIAL_ACTIVE)put('papel',JSON.stringify(D));render();scrollTo(0,0);enter()}
 function enter(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;[ttl,...ed.children].forEach((x,k)=>x.animate([{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0)'}],{duration:350,delay:Math.min(k,24)*42,fill:'backwards',easing:'ease-out'}))}
 function focusEl(el,end){el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(!end);const s=getSelection();s.removeAllRanges();s.addRange(r);caret()}
 const BI=el=>P().b.findIndex(b=>b.id==el.closest('.blk')?.dataset.id),blkOf=el=>P().b[BI(el)];
@@ -716,13 +748,18 @@ function reveal(p,q){const g=document.createElement('span');g.className='g tecla
 function tick(){raf=0;const v=cur.style.display=='block',rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(v){const k=rm?1:.5;cx+=(tx-cx)*k;cy+=(ty-cy)*k;if(Math.abs(tx-cx)<.4)cx=tx;if(Math.abs(ty-cy)<.4)cy=ty;cur.style.left=cx+'px';cur.style.top=cy+'px'}
  const now=performance.now();
- pend=pend.filter(p=>{if(!p.r.startContainer.isConnected){hl.delete(p.r);return false}
-  const q=p.r.getBoundingClientRect();
-  if(v&&now-p.t<700&&!(cx>=q.left+scrollX+q.width*.4&&Math.abs(cy-(q.bottom+scrollY-4))<8))return true;
-  reveal(p,q);return false});
+ pend=pend.filter(p=>{if(!p.r.startContainer.isConnected||!p.r.endContainer.isConnected){hl.delete(p.r);return false}
+  const q=document.createRange();try{q.setStart(p.r.startContainer,p.r.startOffset);q.setEnd(p.r.endContainer,p.r.endOffset)}catch{hl.delete(p.r);return false}
+  const box=q.getBoundingClientRect();
+  if(v&&now-p.t<700&&!(cx>=box.left+scrollX+box.width*.4&&Math.abs(cy-(box.bottom+scrollY-4))<8))return true;
+  reveal(p,box);return false});
  if((v&&(cx!=tx||cy!=ty))||pend.length)kick()}
-function ghost(node,i){if(!hl||!node||node.nodeType!=3||i<0)return;const r=new Range();r.setStart(node,i);r.setEnd(node,i+1);const x=r.getBoundingClientRect(),ch=node.data[i];if(!ch.trim()||!x.width)return;
- const c=getComputedStyle(node.parentElement);hl.add(r);pend.push({r,ch,font:c.font,color:c.color,t:performance.now()});kick()}
+function ghost(node,i){if(!hl||!node||node.nodeType!=3||i<0||i>=node.length)return;const live=new Range();live.setStart(node,i);live.setEnd(node,i+1);const x=live.getBoundingClientRect(),ch=node.data.slice(i,i+1);if(!ch.trim()||!x.width)return;
+ const c=getComputedStyle(node.parentElement);let r=live;
+ // StaticRange keeps the highlight attached to exactly the key that was pressed.
+ // A normal live Range expands when the tutorial appends more letters to that text node.
+ if(typeof StaticRange==='function'){try{r=new StaticRange({startContainer:node,startOffset:i,endContainer:node,endOffset:i+1})}catch{}}
+ hl.add(r);pend.push({r,ch,font:c.font,color:c.color,t:performance.now()});kick()}
 document.addEventListener('beforeinput',e=>{if(e.inputType=='insertText'&&e.data&&/\s/u.test(e.data)){const c=e.target.closest?.('.c');if(c){finishTypedHyphen(c);const sel=getSelection(),node=sel?.anchorNode,offset=sel?.anchorOffset;c.querySelectorAll('[data-auto-hyph]').forEach(x=>x.replaceWith(...x.childNodes));if(node?.isConnected&&sel){const r=document.createRange();r.setStart(node,Math.min(offset,node.nodeType===3?node.length:node.childNodes.length));r.collapse(true);sel.removeAllRanges();sel.addRange(r)}}return}if(!e.inputType.startsWith('delete'))return;const wordField=e.target.closest?.('.c');if(wordField?.matches(WSEL)){finishTypedHyphen(wordField);const live=clearSpaceFlip(wordField);if(live?.length)wordField._w=live}const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0),n=r.startContainer;if(n.nodeType!=3)return;let a=r.startOffset,z=r.endOffset;
  if(r.collapsed){if(e.inputType.includes('Forward'))z=a+1;else a--}else if(r.endContainer!=n)z=n.length;
  for(let i=Math.max(0,a);i<Math.min(z,n.length,a+80);i++){if(!n.data[i].trim())continue;const q=new Range();q.setStart(n,i);q.setEnd(n,i+1);const x=q.getBoundingClientRect(),c=getComputedStyle(n.parentElement),g=document.createElement('span');
@@ -783,9 +820,9 @@ ed.addEventListener('input',e=>{const c=e.target;if(!c.dataset||!c.dataset.f)ret
  if(f=='x'&&b.t=='p'){const t=c.textContent.replace(/\u00a0/g,' ');if(MD[t]){b.x='';setType(b,MD[t]);if(b.t=='hr'){const n=B('p');a.splice(i+1,0,n);save();render(n.id)}else{save();render(b.id)}return}}
  slash(c,b);if(/^h[123]$/.test(b.t))toc();if(EDIT&&isWordField){
   c._hyphForceRefresh=false;
-  if(typedLetter)requestAnimationFrame(()=>{if(!EDIT||!c.isConnected||c._hyphComposing)return;const split=animateTypedHyphen(c);animateSpaceFlip(c,245,split,true)});
+  if(typedLetter)requestAnimationFrame(()=>{if(!EDIT||!c.isConnected||c._hyphComposing)return;const split=TUTORIAL_ACTIVE?null:animateTypedHyphen(c);animateSpaceFlip(c,245,split,true)});
   else if(e.inputType==='insertText'&&typeof e.data==='string'&&/\\s/u.test(e.data))requestAnimationFrame(()=>{if(EDIT&&c.isConnected&&!c._hyphComposing)animateSpaceFlip(c,245,null,true)});
-  else if(!c._hyphComposing&&!e.isComposing)scheduleHyphenRefresh(c,inputBookmark);
+  else if(!TUTORIAL_ACTIVE&&!c._hyphComposing&&!e.isComposing)scheduleHyphenRefresh(c,inputBookmark);
  }caret()});
 ttl.addEventListener('input',e=>{P().t=ttl.textContent;crumb();save();if(e.inputType=='insertText'){const s=getSelection();ghost(s.anchorNode,s.anchorOffset-1)}caret()});
 ttl.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key=='ArrowDown'){e.preventDefault();const f=ed.querySelector('.c');if(f)focusEl(f)}});
@@ -848,7 +885,364 @@ theme(get('papel-tema')||'dark');$('#th').onclick=()=>theme(R.dataset.t=='dark'?
 $('#exportProject').onclick=async()=>{const button=$('#exportProject');button.disabled=true;try{await exportProject()}catch(err){alert(err.message||'Não foi possível exportar o projeto.')}finally{button.disabled=false}};
 $('#importProject').onclick=()=>$('#projectFile').click();
 $('#projectFile').addEventListener('change',async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;if(!confirm('Importar este projeto substituirá o documento que está aberto agora. Faça uma exportação antes, caso queira guardar uma cópia. Continuar?'))return;const button=$('#importProject');button.disabled=true;try{const count=await importProject(file);alert(`Projeto importado com sucesso. ${count} arquivo(s) de mídia foram incorporados ao armazenamento local.`)}catch(err){alert(err.message||'Não foi possível importar este projeto.')}finally{button.disabled=false}});
-render();document.fonts.ready.then(enter);startWidgetClock();document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateTimeWidgets()});
+
+// First-run tour: text uses the editor's normal input pipeline, but size/reflow flourishes are
+// suppressed while the walkthrough runs so every character keeps a steady visual size.
+const tutWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const tutCursor=$('#tutorial-cursor'),tutNote=$('#tutorial-note');
+// Block real user input until the tutorial has switched the document to reading mode.
+const tutGuard=e=>{if(!TUTORIAL_ACTIVE||!e.isTrusted)return;e.preventDefault();e.stopImmediatePropagation()};
+['pointerdown','pointerup','click','dblclick','contextmenu','touchstart','touchmove','wheel','keydown','keyup','beforeinput','input','change','submit'].forEach(type=>document.addEventListener(type,tutGuard,{capture:true,passive:false}));
+const TUT_ROW='vut9nd';
+function tutPoint(el,fx=.5,fy=.5){const r=el.getBoundingClientRect();return{x:r.left+r.width*fx,y:r.top+r.height*fy}}
+function tutAimPoint(el){
+ // The SVG viewBox begins exactly at the arrow's upper-left tip (1.7, 1).
+ // Therefore the SVG element's own top-left is the hotspot: no offsets,
+ // guessed pixel corrections, or viewport-dependent adjustments are needed.
+ const r=el.getBoundingClientRect();
+ let target=r;
+ // For the drag handle, aim at the actual two-dot glyph rather than assuming
+ // the button's box and its visible text will remain centered in every layout.
+ if(el.matches?.('.hd')){
+  const range=document.createRange();range.selectNodeContents(el);
+  const textRect=range.getBoundingClientRect();
+  if(textRect.width&&textRect.height)target=textRect;
+ }
+ return{x:target.left+target.width/2,y:target.top+target.height/2};
+}
+function tutSafePoint(el){
+ // Point ON the line being edited: at the end of its text (where the caret goes),
+ // or just inside its left edge when empty. Always clamped to the visible viewport.
+ const r=el?.getBoundingClientRect?.()||$('main').getBoundingClientRect();
+ let x=r.left+10,y=r.top+Math.min(r.height/2,16);
+ try{
+  if(el?.isContentEditable&&el.textContent.length){
+   const rg=document.createRange();rg.selectNodeContents(el);rg.collapse(false);
+   const rects=rg.getClientRects(),last=rects[rects.length-1];
+   if(last&&last.height){x=Math.min(last.right+2,r.right-24);y=last.top+last.height/2}
+  }
+ }catch(e){}
+ x=Math.max(6,Math.min(innerWidth-24,x));y=Math.max(60,Math.min(innerHeight-28,y));
+ return{x,y};
+}
+function tutParkPoint(el){
+ // After clicking, step aside into the margin right next to that line (not the far screen edge),
+ // so the pointer never covers the text being typed.
+ const r=el?.getBoundingClientRect?.()||$('main').getBoundingClientRect();
+ return{x:Math.max(6,r.left-22),y:Math.max(60,Math.min(innerHeight-28,r.top+Math.min(r.height/2,14)))};
+}
+async function tutMove(x,y,duration=500,cursor=tutCursor){
+ // Start from the pointer's rendered position, not stale inline coordinates. This
+ // prevents jumps when a previous movement or press animation has just finished.
+ const current=cursor.getBoundingClientRect();cursor._tutMoveAnim?.cancel();
+ const sx=current.left||parseFloat(cursor.style.left)||Math.max(12,innerWidth-28);
+ const sy=current.top||parseFloat(cursor.style.top)||Math.max(70,innerHeight*.68);
+ cursor.style.left=sx+'px';cursor.style.top=sy+'px';cursor.style.opacity='1';
+ const dx=x-sx,dy=y-sy,distance=Math.hypot(dx,dy)||1,bend=Math.min(15,distance*.035),side=cursor._tutIndex%2===0?1:-1;
+ const px=(-dy/distance)*bend*side,py=(dx/distance)*bend*side;
+ const frames=[
+  {left:sx+'px',top:sy+'px',offset:0,easing:'ease-in-out'},
+  {left:(sx+dx*.34+px*.82)+'px',top:(sy+dy*.34+py*.82)+'px',offset:.34,easing:'ease-in-out'},
+  {left:(sx+dx*.72+px*.28)+'px',top:(sy+dy*.72+py*.28)+'px',offset:.72,easing:'ease-in-out'},
+  {left:x+'px',top:y+'px',offset:1}
+ ];
+ const a=cursor.animate(frames,{duration,easing:'cubic-bezier(.22,.8,.25,1)',fill:'forwards'});cursor._tutMoveAnim=a;
+ await a.finished.catch(()=>{});
+ cursor.style.left=x+'px';cursor.style.top=y+'px';try{a.cancel()}catch(e){}if(cursor._tutMoveAnim===a)cursor._tutMoveAnim=null
+}
+async function tutTap(el){
+ if(!el)return;el.scrollIntoView?.({block:'nearest',inline:'nearest'});
+ const isWriting=el.isContentEditable||el.matches?.('input,textarea'),isHandle=el.matches?.('.hd');
+ if(isHandle)el.classList.add('tutorial-handle-visible');
+ const p=isWriting?tutSafePoint(el):tutAimPoint(el);
+ await tutMove(p.x,p.y,390);
+ tutCursor.classList.remove('clicking');void tutCursor.getBoundingClientRect();tutCursor.classList.add('clicking');
+ await tutWait(110);el.click();el.focus?.();
+ if(isHandle)el.classList.remove('tutorial-handle-visible');
+ // During writing, keep the pointer parked in the page margin instead of hiding it or covering the text.
+ if(isWriting){const parked=tutParkPoint(el);await tutMove(parked.x,parked.y,210)}
+ await tutWait(130);tutCursor.classList.remove('clicking');
+}
+function tutSetCaretEnd(el){
+ el.focus();const r=document.createRange();r.selectNodeContents(el);r.collapse(false);
+ const selection=getSelection();selection.removeAllRanges();selection.addRange(r);
+}
+function tutInsertAtSelection(el,ch){
+ const before=new InputEvent('beforeinput',{bubbles:true,cancelable:true,inputType:'insertText',data:ch});el.dispatchEvent(before);if(before.defaultPrevented)return;
+ let selection=getSelection(),range;
+ if(selection?.rangeCount&&el.contains(selection.anchorNode))range=selection.getRangeAt(0);
+ else{range=document.createRange();range.selectNodeContents(el);range.collapse(false);selection.removeAllRanges();selection.addRange(range)}
+ range.deleteContents();let node=document.createTextNode(ch);range.insertNode(node);let focusNode=node;const prev=node.previousSibling;if(prev?.nodeType===3){prev.appendData(node.data);node.remove();focusNode=prev}const next=focusNode.nextSibling;if(next?.nodeType===3){focusNode.appendData(next.data);next.remove()}const caretRange=document.createRange();caretRange.setStart(focusNode,focusNode.length);caretRange.collapse(true);selection.removeAllRanges();selection.addRange(caretRange);
+ el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:ch}));
+}
+function tutDeleteAtSelection(el){
+ const before=new InputEvent('beforeinput',{bubbles:true,cancelable:true,inputType:'deleteContentBackward',data:null});el.dispatchEvent(before);if(before.defaultPrevented)return false;
+ const selection=getSelection();if(!selection?.rangeCount)return false;let range=selection.getRangeAt(0);
+ if(!range.collapsed){range.deleteContents();}
+ else{
+  let n=range.startContainer,o=range.startOffset;
+  if(n.nodeType===3&&o>0){const prev=Array.from(n.data.slice(0,o)).pop()||'';range.setStart(n,o-prev.length);range.setEnd(n,o);range.deleteContents()}
+  else if(n.nodeType===1&&o>0){let prevNode=n.childNodes[o-1];while(prevNode?.lastChild)prevNode=prevNode.lastChild;if(prevNode?.nodeType===3&&prevNode.length){const k=prevNode.data.length,prev=Array.from(prevNode.data).pop()||'';range.setStart(prevNode,k-prev.length);range.setEnd(prevNode,k);range.deleteContents()}else return false}
+  else return false;
+ }
+ range.collapse(true);selection.removeAllRanges();selection.addRange(range);
+ el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'deleteContentBackward',data:null}));return true;
+}
+async function tutTypeText(el,text,speed=38){
+ if(!el)return;await tutTap(el);tutSetCaretEnd(el);
+ for(const ch of Array.from(text)){tutInsertAtSelection(el,ch);await tutWait(speed+(ch===' '?12:0))}
+}
+async function tutEraseText(el,speed=24){
+ if(!el)return;tutSetCaretEnd(el);let guard=0;
+ while(el.textContent.length&&guard++<1000){if(!tutDeleteAtSelection(el))break;await tutWait(speed)}
+}
+async function tutTypeInput(input,text,speed=22){
+ if(!input)return;await tutTap(input);input.focus();input.value='';
+ for(const ch of Array.from(text)){input.value+=ch;input.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:ch}));await tutWait(speed)}
+}
+function tutAddBlockAt(index,type='p'){
+ const b=B(type);if(index==null)P().b.push(b);else P().b.splice(index,0,b);render(b.id);return b;
+}
+function tutAddGroupedParagraph(){const b=B('p');b.r=TUT_ROW;b.cn=1;P().b.push(b);render(b.id);return b}
+async function tutWaitFor(selector,timeout=2200){const start=performance.now();while(performance.now()-start<timeout){const el=$(selector);if(el)return el;await tutWait(70)}return null}
+async function tutChooseBlock(label,index=null){
+ const block=tutAddBlockAt(index,'p');await tutWait(100);
+ let field=ed.querySelector(`[data-id="${block.id}"] .c`);if(!field)return block;
+ await tutTap(field);tutSetCaretEnd(field);tutInsertAtSelection(field,'/');await tutWait(260);
+ let option=[...document.querySelectorAll('#menu button')].find(x=>x.textContent.trim()===label);
+ if(option){await tutTap(option);await tutWait(300)}
+ else{const choice=TY.find(x=>x[0]===label);if(choice){closeMenu();setType(block,choice[1],choice[2]);save();render(block.id);await tutWait(250)}}
+ return P().b.find(x=>x.id===block.id)||block;
+}
+async function tutFillPageName(name,block){
+ const input=await tutWaitFor('.nm input',2600);if(!input){if(block?.u&&D.pages[block.u]){D.pages[block.u].t=name;render(block.id)}return}
+ await tutTypeInput(input,name,72);const submit=$('.nm form button:last-child');if(submit)await tutTap(submit);await tutWait(380);
+}
+async function tutMakeSubpage(name){
+ const b=await tutChooseBlock('Subpágina');await tutFillPageName(name,b);return P().b.find(x=>x.id===b.id)||b;
+}
+async function tutTypeTitle(text,speed=82){await tutTypeText(ttl,text,speed)}
+async function tutTypeBlock(block,text,speed=37){
+ const el=ed.querySelector(`[data-id="${block.id}"] .c[data-f]`);if(el)await tutTypeText(el,text,speed);return el;
+}
+async function tutEraseBlock(block,speed=23){const el=ed.querySelector(`[data-id="${block.id}"] .c[data-f]`);if(el)await tutEraseText(el,speed)}
+async function tutFillLink(block,url){
+ const input=await tutWaitFor(`[data-id="${block.id}"] input.src`,2200);if(!input){block.u=url;if(block.t==='img')block.e={...(block.e||{}),cap:'LOVE'};save();render(block.id);return}
+ await tutTypeInput(input,url,12);await tutTap(input);input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await tutWait(500);
+}
+async function tutFormatWelcome(block){
+ const el=ed.querySelector(`[data-id="${block.id}"] .c`);if(!el)return;
+ el.focus();const range=document.createRange();range.selectNodeContents(el);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);await tutWait(650);
+ const bold=$('#tb button[data-i="bold"]');if(bold)await tutTap(bold);else document.execCommand('bold');
+ block.x=el.innerHTML;save();selection.removeAllRanges();$('#tb').style.display='none';render(block.id);await tutWait(300);
+}
+async function tutShowNote(text,ms=6500){tutNote.textContent=text;tutNote.classList.add('show');await tutWait(ms);tutNote.classList.remove('show');await tutWait(280)}
+async function tutDragWelcome(heading,image){
+ const h=ed.querySelector(`[data-id="${heading.id}"]`),im=ed.querySelector(`[data-id="${image.id}"]`);if(!h||!im)return;
+ const handle=h.querySelector('.hd');if(!handle)return;
+ const hr=h.getBoundingClientRect(),ir=im.getBoundingClientRect();
+ const ghost=h.cloneNode(true);ghost.classList.add('lift','tutorial-ghost');ghost.querySelectorAll('.hd,[contenteditable]').forEach(x=>{if(x.matches('.hd'))x.remove();else x.removeAttribute('contenteditable')});
+ Object.assign(ghost.style,{position:'fixed',left:hr.left+'px',top:hr.top+'px',width:hr.width+'px',margin:0});document.body.append(ghost);h.classList.add('tutorial-origin');handle.classList.add('tutorial-handle-visible');
+ const handlePoint=tutAimPoint(handle);
+ // The pointer approaches from the outer margin, travels above the line, and only then reaches the drag handle.
+ const upperRight={x:Math.min(innerWidth-22,hr.right-4),y:Math.max(48,hr.top-22)};
+ const upperLeft={x:Math.max(5,hr.left-18),y:Math.max(48,hr.top-22)};
+ await tutMove(upperRight.x,upperRight.y,280);
+ await tutMove(upperLeft.x,upperLeft.y,520);
+ await tutMove(handlePoint.x,handlePoint.y,230);
+ tutCursor.classList.add('clicking');await tutWait(130);
+ const destX=Math.min(innerWidth-90,ir.right-8),destY=ir.top+Math.min(45,ir.height*.35);
+ const cursorOffsetX=handlePoint.x-hr.left,cursorOffsetY=handlePoint.y-hr.top;
+ const cursorEndX=destX+cursorOffsetX,cursorEndY=destY+cursorOffsetY;
+ const ga=ghost.animate([{left:hr.left+'px',top:hr.top+'px',transform:'scale(1)'},{left:destX+'px',top:destY+'px',transform:'scale(.96) rotate(1deg)'}],{duration:1050,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
+ const ha=tutCursor.animate([{left:handlePoint.x+'px',top:handlePoint.y+'px'},{left:cursorEndX+'px',top:cursorEndY+'px'}],{duration:1050,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});tutCursor._tutMoveAnim=ha;
+ await Promise.all([ga.finished.catch(()=>{}),ha.finished.catch(()=>{})]);tutCursor.style.left=cursorEndX+'px';tutCursor.style.top=cursorEndY+'px';try{ha.cancel()}catch(e){}if(tutCursor._tutMoveAnim===ha)tutCursor._tutMoveAnim=null;tutCursor.classList.remove('clicking');ghost.remove();h.classList.remove('tutorial-origin');
+ image.r=TUT_ROW;image.cn=0;heading.r=TUT_ROW;heading.cn=1;render();await tutWait(480);
+}
+
+async function tutSetClockDesign(block){
+ const hd=ed.querySelector(`[data-id="${block.id}"] .hd`);if(!hd)return;
+ await tutTap(hd);let item=[...document.querySelectorAll('#menu button')].find(x=>x.textContent.trim()==='Personalizar ›');if(item)await tutTap(item);
+ item=[...document.querySelectorAll('#menu button')].find(x=>x.textContent.trim()==='Design ›');if(item)await tutTap(item);
+ item=[...document.querySelectorAll('#menu button')].find(x=>x.textContent.trim()==='Digital minimalista');if(item)await tutTap(item);
+ await tutWait(350);
+}
+async function tutEditAudioMetadata(block,label,value){
+ const hd=ed.querySelector(`[data-id="${block.id}"] .hd`);if(!hd)return;
+ await tutTap(hd);let item=[...document.querySelectorAll('#menu button')].find(x=>x.textContent.trim()==='Personalizar ›');if(item)await tutTap(item);
+ item=[...document.querySelectorAll('#menu button')].find(x=>x.textContent.trim()===label);if(item)await tutTap(item);
+ const input=await tutWaitFor('.nm input',1800);if(input){await tutTypeInput(input,value,48);const submit=$('.nm form button:last-child');if(submit)await tutTap(submit)}
+ await tutWait(300);
+}
+async function tutPressEnter(el){
+ if(!el)return;el.focus();tutSetCaretEnd(el);el.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await tutWait(280);
+}
+async function tutToggleMode(){
+ const tip=tutAddBlockAt(null,'p');
+ await tutTypeBlock(tip,'O botão no canto superior direito alterna entre os modos de edição e visualização.',45);
+ await tutWait(3000);
+ await tutEraseBlock(tip,22);P().b=P().b.filter(x=>x!==tip);render();
+}
+async function tutBuildTasksPage(pageBlock){
+ const link=ed.querySelector(`[data-id="${pageBlock.id}"] .pg`);if(link)await tutTap(link);
+ await tutWait(500);
+ let task=await tutChooseBlock('Lista de tarefas');await tutTypeBlock(task,'tarefa 1',56);
+ const first=ed.querySelector(`[data-id="${task.id}"] .ck`);if(first)await tutTap(first);
+ let field=ed.querySelector(`[data-id="${task.id}"] .c`);await tutPressEnter(field);
+ let second=P().b[P().b.length-1];await tutTypeBlock(second,'tarefa 2',50);
+ field=ed.querySelector(`[data-id="${second.id}"] .c`);await tutPressEnter(field);
+ let third=P().b[P().b.length-1];await tutTypeBlock(third,'tarefa 3',50);
+ await tutWait(450);
+ const parent=$('#crumb [data-go]');if(parent)await tutTap(parent);else go('home');await tutWait(450);
+}
+async function tutBuildStudyPage(pageBlock){
+ const link=ed.querySelector(`[data-id="${pageBlock.id}"] .pg`);if(link)await tutTap(link);
+ await tutWait(450);const p=tutAddBlockAt(null,'p');await tutTypeBlock(p,'-> anote aqui <-',58);
+ const parent=$('#crumb [data-go]');if(parent)await tutTap(parent);else go('home');await tutWait(450);
+}
+function tutBuildTargetPoint(el){
+ // Point at the element that is about to appear (inside its left edge), clamped to the viewport.
+ const r=el.getBoundingClientRect();
+ const x=Math.max(6,Math.min(innerWidth-24,r.left+Math.min(26,Math.max(8,r.width*.12))));
+ const y=Math.max(60,Math.min(innerHeight-28,r.top+Math.min(14,Math.max(6,r.height*.4))));
+ return{x,y};
+}
+async function tutRevealWithCursor(cursor,el){
+ if(!el)return;
+ const p=tutBuildTargetPoint(el);await tutMove(p.x,p.y,390,cursor);
+ cursor.classList.add('clicking');await tutWait(100);cursor.classList.remove('clicking');
+ el.classList.remove('tutorial-pending');el.classList.add('tutorial-built');
+ await tutWait(150);
+}
+function tutChoiceMenu(spec,target){
+ const optionSets={
+  date:['Texto','Imagem','Data dinâmica','Relógio'],
+  page:['Texto','Lista de tarefas','Subpágina','Imagem'],
+  p:['Texto','Título 2','Lista de tarefas','Subpágina'],
+  clock:['Texto','Subpágina','Relógio','Data dinâmica'],
+  aud:['Texto','Imagem','Relógio','Áudio']
+ };
+ const options=optionSets[spec.type]||['Texto','Imagem','Subpágina',spec.label];
+ const w=Math.min(220,innerWidth-24),r=target.getBoundingClientRect();
+ const x=Math.max(12,Math.min(innerWidth-w-12,r.left+(r.width-w)/2));
+ const y=Math.max(64,Math.min(Math.max(64,innerHeight-142),r.top+8));
+ const menu=document.createElement('div');menu.className='tutorial-choice-menu';menu.style.left=x+'px';menu.style.top=y+'px';menu.style.width=w+'px';
+ const title=document.createElement('div');title.className='tcm-title';title.textContent='Escolher elemento';menu.append(title);
+ let chosen=null;
+ options.forEach(label=>{const button=document.createElement('div');button.className='tcm-option';button.textContent=label;if(label===spec.label)chosen=button;menu.append(button)});
+ if(!chosen){chosen=menu.lastElementChild;chosen.textContent=spec.label}
+ document.body.append(menu);menu.animate([{opacity:0,transform:'translateY(7px) scale(.985)'},{opacity:1,transform:'none'}],{duration:180,easing:'cubic-bezier(.2,.85,.25,1)'});
+ return{menu,chosen};
+}
+async function tutChooseOne(spec){
+ const target=ed.querySelector(`[data-id="${spec.block.id}"]`);if(!target)return;
+ // A normal paragraph is the editor's default block, so it appears directly without / or a chooser.
+ if(spec.type==='p'){
+  await tutRevealWithCursor(tutCursor,target);
+  return;
+ }
+ const item=tutChoiceMenu(spec,target);
+ await tutWait(230);
+ const p=tutAimPoint(item.chosen);await tutMove(p.x,p.y,360,tutCursor);
+ tutCursor.classList.add('clicking');await tutWait(110);item.chosen.classList.add('chosen');
+ await tutWait(150);
+ item.menu.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-4px) scale(.99)'}],{duration:130,fill:'forwards'});
+ await tutWait(140);item.menu.remove();tutCursor.classList.remove('clicking');
+ await tutRevealWithCursor(tutCursor,target);
+}
+async function tutSwipeCarouselToColumn(index=1){
+ if(!matchMedia('(max-width:700px)').matches)return;
+ const rw=ed.querySelector('.row');if(!rw||!rw.children[index])return;
+ rw.scrollIntoView?.({block:'nearest',inline:'nearest'});
+ const col=rw.children[index],rr=rw.getBoundingClientRect(),cr=col.getBoundingClientRect();
+ const padding=parseFloat(getComputedStyle(rw).paddingLeft)||34;
+ const fromScroll=rw.scrollLeft,toScroll=Math.max(0,fromScroll+cr.left-rr.left-padding),delta=toScroll-fromScroll;
+ if(Math.abs(delta)<20)return;
+ const startX=Math.min(innerWidth-24,rr.right-24),endX=Math.max(rr.left+24,startX-Math.min(rw.clientWidth*.72,Math.max(105,Math.abs(delta)*.78)));
+ const y=Math.max(54,Math.min(innerHeight-28,rr.top+Math.min(88,Math.max(34,rr.height*.42))));
+ await tutMove(startX,y,260,tutCursor);
+ tutCursor.classList.add('clicking');
+ const t0=performance.now(),duration=760,startY=y;
+ await new Promise(resolve=>{
+  const frame=now=>{
+   const t=Math.min(1,(now-t0)/duration),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+   rw.scrollLeft=fromScroll+delta*e;
+   tutCursor.style.left=(startX+(endX-startX)*e)+'px';tutCursor.style.top=startY+'px';
+   if(t<1)requestAnimationFrame(frame);else resolve();
+  };requestAnimationFrame(frame);
+ });
+ rw.scrollLeft=toScroll;rw._u?.();tutCursor.classList.remove('clicking');await tutWait(180);
+}
+async function tutBuildMainPageWithSingleCursor(blocks){
+ const nodes=blocks.map(b=>ed.querySelector(`[data-id="${b.id}"]`));
+ nodes.forEach(el=>el?.classList.add('tutorial-pending'));
+ // First add the standalone date. On phones, then visibly swipe the image/text carousel
+ // to its second column before revealing anything that belongs beside the image.
+ await tutChooseOne({block:blocks[0],type:'date',label:'Data dinâmica'});
+ await tutSwipeCarouselToColumn(1);
+ const sequence=[
+  {block:blocks[1],type:'page',label:'Subpágina'},
+  {block:blocks[2],type:'page',label:'Subpágina'},
+  {block:blocks[3],type:'p',label:'Texto'},
+  {block:blocks[4],type:'p',label:'Texto'},
+  {block:blocks[5],type:'clock',label:'Relógio'},
+  {block:blocks[6],type:'aud',label:'Áudio'}
+ ];
+ for(const spec of sequence)await tutChooseOne(spec);
+}
+async function startTutorial(){
+ // Do not replace a document if content appeared while fonts were loading.
+ if(!FIRST_LAUNCH||get('papel')||get('litera-onboarding-done')){document.body.classList.remove('tutorial-first');render();return}
+ TUTORIAL_ACTIVE=true;document.body.classList.add('tutorial-lock');EDIT=true;document.body.classList.add('edit');D={cur:'home',pages:{home:{t:'',b:[]}},sync:{}};render();applyMode();
+ tutCursor.style.left=Math.max(8,innerWidth-24)+'px';tutCursor.style.top=Math.max(72,innerHeight*.68)+'px';tutCursor.style.opacity='1';
+ await tutWait(550);
+ // First practical instruction: slash menu and a small example page.
+ await tutTypeTitle('HOME',92);
+ let tip=tutAddBlockAt(null,'p');await tutTypeBlock(tip,'Digite / no começo de uma linha para escolher um elemento.',48);
+ await tutWait(3000);await tutEraseBlock(tip,22);P().b=P().b.filter(x=>x!==tip);render();
+ let heading=await tutChooseBlock('Título 2');await tutTypeBlock(heading,'WELCOME',88);await tutWait(500);await tutFormatWelcome(heading);
+ let image=await tutChooseBlock('Imagem');await tutFillLink(image,'https://geekpfs.github.io/1002140951.jpeg');
+ const cap=ed.querySelector(`[data-id="${image.id}"] [data-f="cap"]`);if(cap)await tutTypeText(cap,'LOVE',145);
+ await tutWait(700);
+ // Explain the mode switch as an ordinary paragraph typed into the page, not as a floating card.
+ await tutToggleMode();
+ tip=tutAddBlockAt(null,'p');await tutTypeBlock(tip,'Você pode arrastar os elementos para organizar sua página e criar diferentes layouts.',43);
+ await tutWait(2600);await tutEraseBlock(tip,21);P().b=P().b.filter(x=>x!==tip);render();
+ // Demonstrate an actual approach to the handle followed by a continuous drag path.
+ await tutDragWelcome(heading,image);
+
+ // Secondary pages and their contents are prepared silently; the tutorial only shows HOME being assembled.
+ const date=B('date');date.dynDate={style:'editorial',weekday:true,year:true};
+ const tasksId=uid(),studyId=uid();
+ const tasksPage=B('page');tasksPage.u=tasksId;
+ const studyPage=B('page');studyPage.u=studyId;
+ D.pages[tasksId]={t:'Tarefas',par:'home',b:[B('todo','Tarefa 1'),B('todo','Tarefa 2'),B('todo','Tarefa 3')]};
+ D.pages[studyId]={t:'Estudo',par:'home',b:[B('p','→ anote aqui ←')]};
+ const blankOne=B('p'),blankTwo=B('p');
+ const clock=B('clock');clock.clk={style:'digital-minimal',format:'24',seconds:true,date:false};
+ const audio=B('aud');audio.u='https://geekpfs.github.io/Precisodizerqueteamo.mp3';audio.ap={rev:3,style:'wave',title:'Preciso dizer que te amo',artist:'Dé, Bebel e Cazuza'};
+ const home=P();home.t='HOME';home.b=[date,image,heading,tasksPage,studyPage,blankOne,blankTwo,clock,audio];
+ delete date.r;delete date.cn;
+ image.r=TUT_ROW;image.cn=0;heading.r=TUT_ROW;heading.cn=1;
+ [tasksPage,studyPage,blankOne,blankTwo,clock].forEach(b=>{b.r=TUT_ROW;b.cn=1});
+ delete audio.r;delete audio.cn;
+ save();render();
+ // Keep the already-built title, image and heading visible; only new HOME elements are revealed.
+ await tutBuildMainPageWithSingleCursor([date,tasksPage,studyPage,blankOne,blankTwo,clock,audio]);
+ D.sync??={};SEL.clear();render();
+ // The remaining single cursor approaches the mode button, switches to reading, then disappears.
+ if(EDIT){await tutTap($('#md'));await tutWait(420)}
+ // Fade out the single cursor before unlocking the page.
+ tutCursor.classList.remove('clicking');tutCursor.style.opacity='0';await tutWait(180);tutNote.textContent='';
+ try{localStorage.setItem('papel',JSON.stringify(D));localStorage.setItem('litera-onboarding-done','1')}catch(e){}
+ document.body.classList.remove('tutorial-lock','tutorial-first');TUTORIAL_ACTIVE=false;
+}
+
+
+startWidgetClock();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateTimeWidgets()});
+if(FIRST_LAUNCH){document.fonts.ready.then(()=>startTutorial()).catch(err=>{console.error('Litera: falha no tutorial inicial',err);TUTORIAL_ACTIVE=false;document.body.classList.remove('tutorial-lock','tutorial-first');document.querySelectorAll('.tutorial-pointer').forEach(c=>c.style.opacity='0')})}
+else{render();document.fonts.ready.then(enter)}
 
 let PC='',CB=[];const WSEL='.blk:not(.t-code) .c[data-f="x"]';
 function selUI(){document.querySelectorAll('#ed .blk').forEach(e=>e.classList.toggle('sel',SEL.has(e.dataset.id)));const bar=$('#sb'),on=SEL.size>0;$('#sn').textContent=SEL.size;if(on&&bar.hidden){bar.hidden=false;bar.animate([{opacity:0,transform:'translate(-50%,16px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:240,easing:'cubic-bezier(.2,.9,.3,1.15)'})}else if(!on)bar.hidden=true}
