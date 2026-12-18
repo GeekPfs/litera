@@ -289,6 +289,17 @@ body:not(.edit) #tb button:not([data-r]){display:none}.edit #tb [data-r]{display
 @media(max-width:520px){.clock-widget{gap:12px;flex-wrap:wrap}.cw-analog{width:clamp(135px,42vw,180px)}.cw-digital{padding:12px 13px}.cw-date-line{left:13px;right:13px}.cw-digital.has-date{padding-bottom:26px}.cw-digits{font-size:clamp(31px,9vw,48px)}.dw-editorial{gap:12px}.cw-binary{gap:8px}}
 @media(prefers-reduced-motion:reduce){.cw-digital.digital-flip .cw-digit.flip{animation:none!important}}
 
+
+/* Temporizadores e contagens regressivas */
+.duration-widget{display:inline-flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%;padding:14px 18px;border:1px solid var(--li);border-radius:7px;background:color-mix(in srgb,var(--sf) 62%,transparent);font-family:var(--f)}
+.duration-display{display:flex;align-items:baseline;gap:clamp(3px,1vw,9px);font:400 clamp(25px,5vw,42px)/1.1 var(--ft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.duration-display span{min-width:2ch;text-align:center}.duration-display small{font:12px var(--f);color:var(--mu);margin-right:3px}
+.duration-label{font:11px/1.4 var(--f);letter-spacing:.16em;color:var(--mu)}.duration-target{font:13px/1.4 var(--f);color:var(--mu)}
+.duration-controls{display:flex;gap:8px}.duration-controls button{font:13px/1.4 var(--f);padding:5px 11px;border:1px solid var(--li);border-radius:5px;color:var(--tx)}
+.duration-controls button:hover{border-color:var(--ac);color:var(--ac)}.duration-finished{font:12px var(--f);color:var(--ac);letter-spacing:.1em;text-transform:uppercase}
+.duration-form p{font-size:13px;color:var(--mu);margin:5px 0 12px}.duration-form input{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--li);border-radius:6px;padding:9px;font:15px var(--f);margin:4px 0 14px}
+@media(max-width:520px){.duration-widget{padding:12px}.duration-display{font-size:clamp(23px,7vw,34px)}}
+
 </style>
 <style id="litera-tutorial-styles">
 body.tutorial-first #ttl:empty::before{content:none}
@@ -345,7 +356,7 @@ let D;try{D=JSON.parse(get('papel'))}catch(e){}if(!D||!D.pages||!D.pages[D.cur])
 })();
 const P=()=>D.pages[D.cur];let st,TUTORIAL_ACTIVE=false;const save=()=>{clearTimeout(st);if(TUTORIAL_ACTIVE)return;st=setTimeout(()=>put('papel',JSON.stringify(D)),300)};
 const TY=[['Texto','p'],['Título 1','h1'],['Título 2','h2'],['Título 3','h3'],['Título recolhível 1','h1',0],['Título recolhível 2','h2',0],['Título recolhível 3','h3',0],['Lista com marcadores','ul'],['Lista numerada','ol'],['Lista de tarefas','todo'],['Lista recolhível','tog'],['Citação','quote'],['Callout','call'],['Divisor','hr'],['Tabela','table'],['Colunas','cols'],['Código','code'],['Imagem','img'],['Vídeo','vid'],['Áudio','aud'],['PDF ou arquivo','pdf'],['Embed (iframe, site, mapa…)','emb'],['Bookmark de link','bm'],['Subpágina','page'],['Índice','toc'],['Botão de modelo','btn']];
-TY.push(['Equação','eq'],['Abas','tabs'],['Bloco sincronizado','sync'],['Banco de dados','db'],['Gráfico','chart'],['HTML interativo','html'],['Notas de reunião','mtg'],['Relógio','clock'],['Data dinâmica','date']);const TEXT=new Set(['p','h1','h2','h3','ul','ol','todo','tog','quote','call','code','eq']);
+TY.push(['Equação','eq'],['Abas','tabs'],['Bloco sincronizado','sync'],['Banco de dados','db'],['Gráfico','chart'],['HTML interativo','html'],['Notas de reunião','mtg'],['Relógio','clock'],['Data dinâmica','date'],['Temporizador','timer'],['Contagem regressiva','countdown']);const TEXT=new Set(['p','h1','h2','h3','ul','ol','todo','tog','quote','call','code','eq']);
 const PH={p:'Digite / para blocos',h1:'Título 1',h2:'Título 2',h3:'Título 3',ul:'Lista',ol:'Lista',todo:'Tarefa',quote:'Citação',call:'Destaque',code:'Código',tog:'Recolhível',btn:'Nome do botão'};
 const MP={img:'Cole o link da imagem e tecle Enter',vid:'Cole o link do vídeo (YouTube, Vimeo, Loom) e tecle Enter',aud:'Cole um link direto de áudio e tecle Enter',pdf:'Cole o link do PDF ou arquivo e tecle Enter',emb:'Cole o link ou o código &lt;iframe&gt; completo e tecle Enter',bm:'Cole um link e tecle Enter'};
 function embedOf(u){let m;
@@ -419,6 +430,36 @@ function dateHTML(b){const c=dateConfig(b),style=c.style||'editorial',accent=c.c
  if(style==='week')return `<div class="date-widget"${accent}><div class="dw-week"><strong data-date-week>00</strong><span>SEMANA DO ANO · <i data-date-daymonth>00/00</i></span></div></div>`;
  return `<div class="date-widget"${accent}><div class="dw-editorial"><strong class="dw-bigday" data-date-day>00</strong><div class="dw-editorial-meta"><b class="dw-weekday" data-date-weekday>SEGUNDA-FEIRA</b><span class="dw-monthyear" data-date-monthyear>dezembro de 2026</span></div></div></div>`;
 }
+
+function durationParts(total){
+ const s=Math.max(0,Math.floor(total/1000)),days=Math.floor(s/86400),hours=Math.floor(s%86400/3600),minutes=Math.floor(s%3600/60),seconds=s%60;
+ return {days:String(days).padStart(2,'0'),hours:String(hours).padStart(2,'0'),minutes:String(minutes).padStart(2,'0'),seconds:String(seconds).padStart(2,'0')};
+}
+function durationHTML(b,isCountdown=false){
+ const c=isCountdown?(b.cd||(b.cd={target:new Date(Date.now()+864e5).toISOString()})):(b.tm||(b.tm={elapsed:0,running:false,startedAt:null}));
+ return `<section class="duration-widget ${isCountdown?'countdown-widget':'timer-widget'}">
+ <div class="duration-display"><span data-duration-days>00</span><small>d</small><span data-duration-hours>00</span><small>h</small><span data-duration-minutes>00</span><small>m</small><span data-duration-seconds>00</span><small>s</small></div>
+ <div class="duration-label">${isCountdown?esc(c.label||'CONTAGEM REGRESSIVA'):'TEMPORIZADOR'}</div>
+ ${isCountdown?`<div class="duration-target" data-countdown-target></div>`:`<div class="duration-controls"><button data-timer-action="toggle">Iniciar</button><button data-timer-action="reset">Zerar</button></div>`}
+ <div class="duration-finished" data-duration-finished hidden>Tempo esgotado</div></section>`;
+}
+function countdownDateTime(c){
+ const d=c.target?new Date(c.target):null;if(!d||Number.isNaN(d.getTime()))return '';
+ const pad=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function configureCountdown(b,x,y){
+ const c=b.cd||(b.cd={target:new Date(Date.now()+864e5).toISOString()});closeMenu();
+ const w=document.createElement('div');w.className='nm';
+ w.innerHTML=`<form class="duration-form"><label>Contagem regressiva</label><p>Escolha a data e o horário de término.</p><input type="datetime-local" required><div><button type="button" data-x>Cancelar</button><button>Salvar</button></div></form>`;
+ document.body.append(w);const f=w.querySelector('form'),i=w.querySelector('input');i.value=countdownDateTime(c);
+ const finish=ok=>{if(ok){if(!i.value){i.focus();return}const d=new Date(i.value);if(Number.isNaN(d.getTime()))return;c.target=d.toISOString();save();render(b.id)}w.remove()};
+ f.onsubmit=e=>{e.preventDefault();finish(true)};w.querySelector('[data-x]').onclick=()=>finish(false);i.focus();
+}
+function customizeCountdown(b,x,y){
+ const c=b.cd||(b.cd={target:new Date(Date.now()+864e5).toISOString()});
+ showMenu([['Definir data e hora…',()=>configureCountdown(b,x,y)],['Voltar ao padrão (+1 dia)',()=>{c.target=new Date(Date.now()+864e5).toISOString();closeMenu();save();render(b.id)}]],x,y,'sub');
+}
+
 function clockWords(h,m,seconds=false,format='24',sec=0){const nums=['zero','uma','duas','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove','vinte','vinte e um','vinte e duas','vinte e três','vinte e quatro','vinte e cinco','vinte e seis','vinte e sete','vinte e oito','vinte e nove','trinta','trinta e um','trinta e duas','trinta e três','trinta e quatro','trinta e cinco','trinta e seis','trinta e sete','trinta e oito','trinta e nove','quarenta','quarenta e um','quarenta e dois','quarenta e três','quarenta e quatro','quarenta e cinco','quarenta e seis','quarenta e sete','quarenta e oito','quarenta e nove','cinquenta','cinquenta e um','cinquenta e dois','cinquenta e três','cinquenta e quatro','cinquenta e cinco','cinquenta e seis','cinquenta e sete','cinquenta e oito','cinquenta e nove'];const hh=format==='12'?(h%12||12):h;return `São ${nums[hh]} ${hh===1?'hora':'horas'} e ${nums[m]} minutos${seconds?' e '+nums[sec]+' segundos':''}`}
 function dateWeekNumber(d){const a=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));a.setUTCDate(a.getUTCDate()+4-(a.getUTCDay()||7));const y=new Date(Date.UTC(a.getUTCFullYear(),0,1));return Math.ceil((((a-y)/86400000)+1)/7)}
 function setWidgetText(el,value,animate=false){if(!el)return;const next=String(value);if(el.textContent===next)return;const had=el.textContent!=='';el.textContent=next;if(animate&&had){el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip')}}
@@ -441,8 +482,35 @@ function updateTimeWidgets(){if(!ed)return;const now=new Date(),h=now.getHours()
   const wdEl=blk.querySelector('[data-date-weekday]');if(wdEl)wdEl.style.display=c.weekday===false?'none':'';
   const yearEl=blk.querySelector('[data-date-year]');if(yearEl)yearEl.style.display=c.year===false?'none':'';
  });
+
+ ed.querySelectorAll('.blk.t-timer,.blk.t-countdown').forEach(blk=>{
+  const b=P()?.b.find(x=>x.id===blk.dataset.id);if(!b)return;
+  const isCountdown=b.t==='countdown',c=isCountdown?(b.cd||(b.cd={target:new Date(Date.now()+864e5).toISOString()})):(b.tm||(b.tm={elapsed:0,running:false,startedAt:null}));
+  let remaining;
+  if(isCountdown){
+   const target=new Date(c.target||Date.now()).getTime();remaining=Math.max(0,target-Date.now());
+   const targetEl=blk.querySelector('[data-countdown-target]');
+   if(targetEl){const d=new Date(target);setWidgetText(targetEl,Number.isNaN(target)?'Data não definida':'Até '+d.toLocaleString('pt-BR',{dateStyle:'medium',timeStyle:'short'}))}
+   const finished=blk.querySelector('[data-duration-finished]');if(finished)finished.hidden=remaining>0;
+  }else{
+   remaining=Math.max(0,(Number(c.elapsed)||0)+(c.running&&c.startedAt?Date.now()-c.startedAt:0));
+   const toggle=blk.querySelector('[data-timer-action="toggle"]');if(toggle)toggle.textContent=c.running?'Pausar':'Iniciar';
+  }
+  Object.entries(durationParts(remaining)).forEach(([part,value])=>setWidgetText(blk.querySelector(`[data-duration-${part}]`),value));
+ });
+
 }
 let widgetTick;function startWidgetClock(){clearInterval(widgetTick);updateTimeWidgets();widgetTick=setInterval(updateTimeWidgets,1000)}
+ed.addEventListener('click',e=>{
+ const action=e.target.closest('[data-timer-action]');if(!action)return;
+ const blk=action.closest('.blk'),b=blk&&P()?.b.find(x=>x.id===blk.dataset.id);if(!b||b.t!=='timer')return;
+ const c=b.tm||(b.tm={elapsed:0,running:false,startedAt:null}),now=Date.now();
+ if(action.dataset.timerAction==='toggle'){
+  if(c.running){c.elapsed=(Number(c.elapsed)||0)+Math.max(0,now-(c.startedAt||now));c.running=false;c.startedAt=null}
+  else{c.running=true;c.startedAt=now}
+ }else if(action.dataset.timerAction==='reset'){c.elapsed=0;c.running=false;c.startedAt=null}
+ save();updateTimeWidgets();
+});
 function customizeClock(b,x,y){const c=clockConfig(b),commit=()=>{closeMenu();save();render(b.id)},sub=items=>showMenu([['‹ Voltar',()=>customizeClock(b,x,y)],...items],x,y,'sub');
  const colorItems=COL.map(([name,value])=>[name,()=>{if(value)c.color=value;else delete c.color;commit()}]);
  showMenu([['Design ›',()=>sub(CLOCK_STYLES.map(([name,value])=>[name,()=>{c.style=value;commit()}]))],['Formato: '+(c.format==='12'?'12 horas':'24 horas'),()=>{c.format=c.format==='12'?'24':'12';commit()}],['Segundos: '+(c.seconds?'visíveis':'ocultos'),()=>{c.seconds=!c.seconds;commit()}],['Data abaixo: '+(c.date?'sim':'não'),()=>{c.date=!c.date;commit()}],['Cor de destaque ›',()=>sub(colorItems)]],x,y,'sub')}
@@ -645,6 +713,8 @@ function render(fid,end){armed=null;const p=P();normalize(p.b);ttl.textContent=p
   else if(T=='btn')h+=`<button class="run" data-a="run" aria-label="Inserir modelo">+</button>${ce('x',PH.btn,b.x)}`;
   else if(T=='clock')h+=clockHTML(b);
   else if(T=='date')h+=dateHTML(b);
+  else if(T=='timer')h+=durationHTML(b,false);
+  else if(T=='countdown')h+=durationHTML(b,true);
   else if(T=='tabs'){const at=b.at||0;h+=`<div class="tabs">${b.tabs.map((x,i)=>`<span class="tab${i==at?' on':''}" data-a="tab" data-i="${i}"><span class="tl" contenteditable data-f="n:${i}">${esc(x)}</span></span>`).join('')}<button class="tadd" data-a="tadd" aria-label="Nova aba">+</button></div>`+ce('tab'+at,'Conteúdo da aba',e['tab'+at])}
   else if(T=='sync')h+=`<div class="syn">${ce('sync','Conteúdo sincronizado',D.sync[b.sid],`data-sid="${b.sid}"`)}</div>`;
   else if(T=='html')h+=`<div class="srcc">${ce('src','Código HTML',esc(b.src))}</div><iframe sandbox="allow-scripts" srcdoc="${esc(b.src)}" title="Bloco HTML"></iframe>`;
@@ -803,7 +873,7 @@ function menuFor(b,h){const r=h.getBoundingClientRect(),x=r.left+scrollX,y=r.bot
   ['Mover para ›',()=>sub(pageList().filter(([id])=>id!=D.cur).map(([id,l])=>[l,()=>{closeMenu();const from=a.indexOf(b),target=D.pages[id];if(from<0||!target)return;a.splice(from,1);if(!a.length)a.push(B('p'));target.b.push(b);save();render()}]))],
   ['Cor do texto ›',()=>sub(COL.map(([l,c])=>[l,()=>{closeMenu();c?b.col=c:delete b.col;save();render()}]))],
   ['Cor de fundo ›',()=>sub(COL.map(([l,c])=>[l,()=>{closeMenu();c?b.bg=c:delete b.bg;save();render()}]))],
-  ['Selecionar',()=>{closeMenu();SEL.add(b.id);selUI()}],['Copiar caminho',()=>{closeMenu();PC=D.cur+':'+b.id;navigator.clipboard?.writeText('papel://'+PC)}],...(b.t=='call'?[['Personalizar ›',()=>cust(b,x,y)]]:[]),...(b.t=='clock'?[['Personalizar ›',()=>customizeClock(b,x,y)]]:[]),...(b.t=='date'?[['Personalizar ›',()=>customizeDate(b,x,y)]]:[]),...(b.t=='aud'&& (b.mediaKey||b.u)?[['Substituir áudio…',()=>{closeMenu();ed.querySelector(`[data-id="${b.id}"] [data-ap-file]`)?.click()}]]:[]),...(b.t=='aud'?[['Personalizar ›',()=>customizeAudio(b,x,y)]]:[]),['Alinhar texto ›',()=>sub([['À esquerda','left'],['Centralizado','center'],['À direita','right']].map(([l,v])=>[l,()=>{closeMenu();b.al=v;save();const el=ed.querySelector('[data-id="'+b.id+'"]');el.style.setProperty('--al',v);el.querySelectorAll('.c[data-f="x"]').forEach(c=>reflowWords(c,240))}]))],['Duplicar',()=>{closeMenu();dup(b)}],['Mover para cima',()=>{closeMenu();mv(b,-1)}],['Mover para baixo',()=>{closeMenu();mv(b,1)}],['Excluir',()=>{closeMenu();del(b)}]],x,y,m);
+  ['Selecionar',()=>{closeMenu();SEL.add(b.id);selUI()}],['Copiar caminho',()=>{closeMenu();PC=D.cur+':'+b.id;navigator.clipboard?.writeText('papel://'+PC)}],...(b.t=='call'?[['Personalizar ›',()=>cust(b,x,y)]]:[]),...(b.t=='clock'?[['Personalizar ›',()=>customizeClock(b,x,y)]]:[]),...(b.t=='date'?[['Personalizar ›',()=>customizeDate(b,x,y)]]:[]),...(b.t=='countdown'?[['Personalizar ›',()=>customizeCountdown(b,x,y)]]:[]),...(b.t=='aud'&& (b.mediaKey||b.u)?[['Substituir áudio…',()=>{closeMenu();ed.querySelector(`[data-id="${b.id}"] [data-ap-file]`)?.click()}]]:[]),...(b.t=='aud'?[['Personalizar ›',()=>customizeAudio(b,x,y)]]:[]),['Alinhar texto ›',()=>sub([['À esquerda','left'],['Centralizado','center'],['À direita','right']].map(([l,v])=>[l,()=>{closeMenu();b.al=v;save();const el=ed.querySelector('[data-id="'+b.id+'"]');el.style.setProperty('--al',v);el.querySelectorAll('.c[data-f="x"]').forEach(c=>reflowWords(c,240))}]))],['Duplicar',()=>{closeMenu();dup(b)}],['Mover para cima',()=>{closeMenu();mv(b,-1)}],['Mover para baixo',()=>{closeMenu();mv(b,1)}],['Excluir',()=>{closeMenu();del(b)}]],x,y,m);
  root()}
 function setU(b,v){v=v.trim();if(!v)return;const m=v.match(/<iframe[^>]*\ssrc=["']([^"']+)/i);if(m){const w=v.match(/\swidth=["']?(\d+)/i),h=v.match(/\sheight=["']?(\d+)/i);b.u=m[1];if(w)b.ew=+w[1];if(h)b.eh=+h[1];save();render();return}b.u=/^(https?:|data:)/i.test(v)?v:'https://'+v;save();render()}
 function inl(tag){const t=getSelection().toString();if(t)document.execCommand('insertHTML',false,`<${tag}>${esc(t)}</${tag}>`)}
